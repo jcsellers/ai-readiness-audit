@@ -1,0 +1,285 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "properties": {
+      "website": {
+        "type": [
+          "string"
+        ],
+        "description": "The website (scheme and host)"
+      },
+      "domain": {
+        "type": [
+          "string"
+        ],
+        "description": "Its domain, without www."
+      },
+      "status": {
+        "type": [
+          "string"
+        ],
+        "description": "ok, or why the website could not be audited",
+        "enum": [
+          "ok",
+          "blocked",
+          "disallowed_by_robots",
+          "not_found",
+          "rate_limited",
+          "unreachable",
+          "not_html",
+          "not_reached"
+        ]
+      },
+      "reason": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Why it was not audited or not charged"
+      },
+      "final_url": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Where the home page ended up after redirects"
+      },
+      "score": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "AI readiness, 0-100"
+      },
+      "grade": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "A (90+), B (75+), C (60+), D (40+) or F"
+      },
+      "ai_search_access": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "open, partly_blocked or blocked: AI search and answer crawlers (OAI-SearchBot, ChatGPT-User, Claude-SearchBot, PerplexityBot, Googlebot, Bingbot...)"
+      },
+      "ai_training_access": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "open, partly_blocked or blocked: AI training crawlers (GPTBot, ClaudeBot, Google-Extended, CCBot...)"
+      },
+      "ai_crawlers": {
+        "type": [
+          "object"
+        ],
+        "description": "Each AI crawler's answer for the home page: allowed or blocked"
+      },
+      "blocked_crawlers": {
+        "type": [
+          "array"
+        ],
+        "description": "AI crawlers robots.txt blocks from the home page"
+      },
+      "named_in_robots_txt": {
+        "type": [
+          "array"
+        ],
+        "description": "Every user-agent robots.txt gives its own rules"
+      },
+      "robots_txt": {
+        "type": [
+          "string"
+        ],
+        "description": "found, missing or unreadable"
+      },
+      "llms_txt": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "llms.txt: found, url, bytes, title, sections, links, valid, problems"
+      },
+      "sitemap": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "Sitemap: found, url, listed_in_robots_txt, type, entries, newest_lastmod, problems"
+      },
+      "title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Home page title"
+      },
+      "title_length": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Title length in characters"
+      },
+      "meta_description": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Meta description"
+      },
+      "description_length": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Meta description length"
+      },
+      "canonical": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Canonical URL"
+      },
+      "language": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "The page's lang attribute"
+      },
+      "h1_count": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Number of H1 headings"
+      },
+      "noindex": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "The page asks not to be indexed (meta robots or X-Robots-Tag)"
+      },
+      "noai_meta": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "A noai or noimageai robots directive"
+      },
+      "og_title": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Open Graph title"
+      },
+      "og_image": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Open Graph image"
+      },
+      "schema_types": {
+        "type": [
+          "array"
+        ],
+        "description": "schema.org types in the page's JSON-LD"
+      },
+      "text_chars": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "Characters of visible text without running JavaScript"
+      },
+      "needs_javascript": {
+        "type": [
+          "boolean",
+          "null"
+        ],
+        "description": "Too little text without JavaScript: most AI crawlers would see an empty page"
+      },
+      "issues": {
+        "type": [
+          "array"
+        ],
+        "description": "What to fix, most important first: severity, code, message, fix"
+      },
+      "checked_at": {
+        "type": [
+          "string"
+        ],
+        "description": "When it was checked (UTC)"
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "status",
+          "score",
+          "grade",
+          "ai_search_access",
+          "ai_training_access",
+          "blocked_crawlers",
+          "llms_txt",
+          "needs_javascript",
+          "issues"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": {
+            "label": "Domain"
+          },
+          "status": {
+            "label": "Status"
+          },
+          "score": {
+            "label": "Score",
+            "format": "number"
+          },
+          "grade": {
+            "label": "Grade"
+          },
+          "ai_search_access": {
+            "label": "AI search"
+          },
+          "ai_training_access": {
+            "label": "AI training"
+          },
+          "blocked_crawlers": {
+            "label": "Blocked crawlers",
+            "format": "array"
+          },
+          "llms_txt": {
+            "label": "llms.txt",
+            "format": "object"
+          },
+          "needs_javascript": {
+            "label": "Needs JavaScript",
+            "format": "boolean"
+          },
+          "issues": {
+            "label": "Issues",
+            "format": "array"
+          }
+        }
+      }
+    }
+  }
+}

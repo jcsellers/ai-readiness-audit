@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "ai-readiness-audit",
+  "title": "AI Readiness Audit: AI Crawler Access, llms.txt & AI SEO Check",
+  "description": "Check any website for AI search: which AI crawlers (GPTBot, ClaudeBot, PerplexityBot, Google-Extended...) its robots.txt blocks, llms.txt, sitemap, schema.org, meta tags and JavaScript-only content. A 0-100 score with fixes. $5 per 1,000 sites.",
+  "version": "0.1",
+  "buildTag": "latest",
+  "input": "./input_schema.json",
+  "dockerfile": "./Dockerfile",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
+  "output": "./output_schema.json",
+  "minMemoryMbytes": 256,
+  "defaultMemoryMbytes": 512
+}

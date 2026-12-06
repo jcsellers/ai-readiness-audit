@@ -1,0 +1,18 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AI Readiness Audit output",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Websites",
+      "description": "One row per website: AI crawler access, llms.txt, sitemap, page checks, score and fixes.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run summary",
+      "description": "Every website's status, score and reason, and how many were charged.",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+    }
+  }
+}

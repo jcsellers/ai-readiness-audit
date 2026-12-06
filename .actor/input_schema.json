@@ -1,0 +1,34 @@
+{
+  "title": "AI readiness audit",
+  "description": "Give websites (domains or addresses) and get, for each, which AI crawlers its robots.txt lets in, its llms.txt and sitemap, the structured data and meta tags AI search uses, whether its content needs JavaScript, and a 0-100 score with the fixes in order. Only what robots.txt lets any bot read is read.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "websites": {
+      "title": "Websites",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Domains or web addresses, one per line: stripe.com, https://www.example.org. The home page is audited.",
+      "prefill": [
+        "apify.com",
+        "stripe.com",
+        "python.org"
+      ]
+    },
+    "checkLlmsTxt": {
+      "title": "Check llms.txt",
+      "type": "boolean",
+      "default": true,
+      "description": "Read /llms.txt and check it against the llmstxt.org format."
+    },
+    "checkSitemap": {
+      "title": "Check the sitemap",
+      "type": "boolean",
+      "default": true,
+      "description": "Read the sitemap robots.txt points to (or /sitemap.xml): count its entries and check its dates."
+    }
+  },
+  "required": [
+    "websites"
+  ]
+}
