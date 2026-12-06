@@ -9,7 +9,8 @@ from typing import Any, cast
 
 from ai_readiness_audit.models import PageFacts
 
-INVISIBLE = {"script", "style", "noscript", "template", "svg", "head"}
+INVISIBLE = {"script", "style", "noscript", "template", "svg", "title"}
+BODY_START = {"body", "main", "div", "p", "h1", "h2", "article", "section", "header", "nav"}
 APP_ROOTS = re.compile(r"^(root|app|__next|__nuxt|svelte|___gatsby|main-app)$", re.I)
 MAX_SCHEMA_TYPES = 20
 
@@ -34,7 +35,8 @@ class _Reader(HTMLParser):
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.facts = PageFacts()
-        self._stack: list[str] = []
+        self._hidden: dict[str, int] = {}  # open invisible elements, counted so unclosed tags do not leak
+        self._body = False
         self._title: list[str] = []
         self._in_title = False
         self._json_ld: list[str] | None = None
@@ -72,8 +74,9 @@ class _Reader(HTMLParser):
         elif tag in ("div", "main", "body") and self._root_id is None and a.get("id"):
             self._root_id = a["id"]
             f.app_shell = bool(APP_ROOTS.match(a["id"]))
-        if tag not in ("meta", "link", "br", "img", "input", "hr", "source"):
-            self._stack.append(tag)
+        if tag in INVISIBLE:
+            self._hidden[tag] = self._hidden.get(tag, 0) + 1
+        self._body = self._body or tag in BODY_START
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "title" and self._in_title:
@@ -85,9 +88,8 @@ class _Reader(HTMLParser):
             except ValueError:
                 pass  # a broken block counts as none
             self._json_ld = None
-        if tag in self._stack:
-            while self._stack and self._stack.pop() != tag:
-                pass
+        if self._hidden.get(tag):
+            self._hidden[tag] -= 1
 
     def handle_data(self, data: str) -> None:
         if self._in_title:
@@ -95,7 +97,7 @@ class _Reader(HTMLParser):
         if self._json_ld is not None:
             self._json_ld.append(data)
             return
-        if not any(t in INVISIBLE for t in self._stack):
+        if self._body and not any(self._hidden.values()):
             self.visible += len(" ".join(data.split()))
 
 

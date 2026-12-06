@@ -89,3 +89,13 @@ def test_a_bare_page_collects_every_fix() -> None:
     }
     partial, found = assess("open", [], read_page(HOME), llms, sitemap)
     assert partial == 100 - 4 - 2 - 2 and {i.code for i in found} == {"llms_txt_problems", "sitemap_problems"}
+
+
+def test_unclosed_tags_do_not_hide_the_text() -> None:
+    html = "<html><head><title>T</title><meta charset=utf-8><base href='/'>"
+    html += "<script>var a = '</div>';</script></head><body><div><p>" + "News of the day. " * 30
+    html += "<svg><path d='M0'/></svg><p>More text<wbr>here</body></html>"
+    facts = read_page(html)
+    assert facts.text_chars > 400 and not needs_javascript(facts)
+    head_only = read_page("<html><head><title>Only a title</title></head></html>")
+    assert head_only.text_chars == 0, "the title is not body text"
