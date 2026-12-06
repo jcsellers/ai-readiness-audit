@@ -56,7 +56,7 @@ def test_sitemaps_are_counted_and_dated() -> None:
     xml = '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
     xml += "<sitemap><loc>x</loc></sitemap></sitemapindex>"
     index = sitemap_report("https://a.test/s.xml", xml, True, date(2026, 12, 6))
-    assert index["type"] == "index" and "no lastmod" in index["problems"][0]
+    assert index["type"] == "index" and index["problems"] == [], "an index without dates is normal"
     assert sitemap_report("u", "<html></html>", True, date(2026, 12, 6))["found"] is False
     assert sitemap_report("u", "not xml <", True, date(2026, 12, 6))["found"] is False
     bomb = '<?xml version="1.0"?><!DOCTYPE x [<!ENTITY a "aaaa">]><urlset>&a;</urlset>'
@@ -81,6 +81,11 @@ def test_a_bare_page_collects_every_fix() -> None:
         (i.severity for i in issues), key=["high", "medium", "low"].index
     )
     llms = {"found": True, "valid": False, "problems": ["x"]}
-    sitemap = {"found": True, "listed_in_robots_txt": False, "newest_lastmod": None, "problems": ["y"]}
+    sitemap = {
+        "found": True,
+        "listed_in_robots_txt": False,
+        "newest_lastmod": None,
+        "problems": ["no lastmod dates"],
+    }
     partial, found = assess("open", [], read_page(HOME), llms, sitemap)
     assert partial == 100 - 4 - 2 - 2 and {i.code for i in found} == {"llms_txt_problems", "sitemap_problems"}

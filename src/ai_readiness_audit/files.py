@@ -78,7 +78,7 @@ def sitemap_report(url: str, text: str, listed: bool, today: date) -> dict[str, 
         problems.append("the sitemap lists no pages")
     if not listed:
         problems.append("robots.txt does not point to the sitemap (add a Sitemap: line)")
-    if entries and newest is None:
+    if entries and newest is None and kind == "urlset":  # an index often has none; its files do
         problems.append("no lastmod dates, so crawlers cannot tell what changed")
     elif newest is not None and (today - newest).days > STALE_DAYS:
         problems.append(f"the newest lastmod is {newest.isoformat()}, over a year old")

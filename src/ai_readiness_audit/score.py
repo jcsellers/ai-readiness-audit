@@ -102,9 +102,8 @@ def assess(
     if sitemap and sitemap.get("found"):
         points += 6
         points += 2 if sitemap.get("listed_in_robots_txt") else 0
-        dated = sitemap.get("newest_lastmod") is not None and not any(
-            "year old" in p for p in sitemap.get("problems", [])
-        )
+        problems = sitemap.get("problems", [])
+        dated = not any("lastmod" in p for p in problems)
         points += 2 if dated else 0
         if sitemap.get("problems"):
             issues.append(
