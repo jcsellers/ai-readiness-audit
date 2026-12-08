@@ -10,8 +10,8 @@ from urllib.parse import urlsplit
 
 import httpx
 from apify import Actor
+from storewatch.deadline import platform_time_left
 
-from ai_readiness_audit.deadline import platform_time_left
 from ai_readiness_audit.http import HTML_TYPES, Page, Robots, fetch, make_client, real_sleep, robots_for
 from ai_readiness_audit.run import InputError, parse_input, run
 

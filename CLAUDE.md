@@ -72,6 +72,17 @@ and listed in the README, pinned in `tests/test_schema.py`). Blocking training
 crawlers is never scored: it is the site's policy choice. Crawler tokens live in
 `crawlers.py`; when a company documents a new one, add it there and to the README.
 
+## Shared code
+
+The run deadline and the other modules every actor shares (memory store,
+collapse guard, batched delivery, the access-rule client pieces, per-site
+pacing) live in `jcsellers/storewatch-core`, pinned in `pyproject.toml` to a
+release commit's archive. Fix them there, with a test, and move actors to the
+new commit with its `scripts/bump.py`; never copy one back in. Shared setup
+files (CI, dependency audit, Dependabot, pre-commit) come from its `template/`;
+its `scripts/sync_template.py` reports drift. Files this repo keeps as its own
+are listed in `.template-keep`.
+
 ## Before you push
 
 Run `make verify`. CI runs exactly that: pre-commit hooks, strict pyright on

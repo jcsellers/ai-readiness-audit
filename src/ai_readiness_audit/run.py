@@ -26,8 +26,9 @@ from datetime import date
 from typing import Any, Protocol, cast
 from urllib.parse import urljoin, urlsplit
 
+from storewatch.deadline import RESERVE_SECONDS, TIMEOUT_REASON
+
 from ai_readiness_audit import crawlers
-from ai_readiness_audit.deadline import RESERVE_SECONDS, TIMEOUT_REASON
 from ai_readiness_audit.files import llms_report, sitemap_report
 from ai_readiness_audit.http import HTML_TYPES, TEXT_TYPES, XML_TYPES, Page, Robots
 from ai_readiness_audit.models import InputError, PageFacts, SiteRow, Status
