@@ -15,13 +15,14 @@ boundary, so it lives here and nowhere else:
 
 from __future__ import annotations
 
-import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from http.cookiejar import CookieJar, DefaultCookiePolicy
 
 import httpx
 from protego import Protego
+from storewatch.access import is_challenge, retry_wait
+from storewatch.access import make_client as shared_client
+from storewatch.access import real_sleep as real_sleep
 
 from ai_readiness_audit.models import Status
 
@@ -37,23 +38,13 @@ XML_TYPES = ("application/xml", "text/xml", "application/x-gzip", "application/g
 Sleep = Callable[[float], Awaitable[None]]
 
 
-async def real_sleep(seconds: float) -> None:
-    await asyncio.sleep(seconds)
-
-
-def _no_cookies() -> CookieJar:
-    # Passed as a jar, httpx keeps it (a Cookies object would be copied into a default jar).
-    return CookieJar(policy=DefaultCookiePolicy(allowed_domains=[]))
-
-
 def make_client(transport: httpx.AsyncBaseTransport | None = None) -> httpx.AsyncClient:
-    # trust_env=False: an environment proxy would change who we appear to be.
-    return httpx.AsyncClient(
-        headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"},
-        timeout=httpx.Timeout(20.0),
+    # Our own name, no cookies, no environment proxy: storewatch.access.
+    return shared_client(
+        USER_AGENT,
+        accept="text/html,application/xhtml+xml;q=0.9,*/*;q=0.5",
+        timeout=20.0,
         follow_redirects=True,
-        trust_env=False,
-        cookies=_no_cookies(),
         transport=transport,
     )
 
@@ -68,17 +59,8 @@ class Page:
     headers: dict[str, str] | None = None
 
 
-def is_challenge(response: httpx.Response) -> bool:
-    """A bot challenge page (Cloudflare marks it ``cf-mitigated: challenge``). It is a refusal."""
-    return response.headers.get("cf-mitigated", "").strip().lower() == "challenge"
-
-
 def _wait(response: httpx.Response, attempt: int) -> float:
-    try:
-        wait = float(response.headers.get("retry-after", ""))
-    except ValueError:
-        wait = 2.0 * (attempt + 1)
-    return max(0.0, min(wait, MAX_RETRY_AFTER_SECONDS))
+    return retry_wait(response, attempt, MAX_RETRY_AFTER_SECONDS)
 
 
 async def _get(client: httpx.AsyncClient, url: str, sleep: Sleep) -> tuple[httpx.Response | None, bytes, str]:
