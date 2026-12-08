@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import time
 from datetime import UTC, datetime
 from typing import Any, cast
 from urllib.parse import urlsplit
@@ -11,6 +10,7 @@ from urllib.parse import urlsplit
 import httpx
 from apify import Actor
 from storewatch.deadline import platform_time_left
+from storewatch.pacing import HostPacer
 
 from ai_readiness_audit.http import HTML_TYPES, Page, Robots, fetch, make_client, real_sleep, robots_for
 from ai_readiness_audit.run import InputError, parse_input, run
@@ -36,13 +36,10 @@ class PoliteReader:
         self._client = client
         self._robots: dict[str, Robots | None] = {}
         self._locks: dict[str, asyncio.Lock] = {}
-        self._last: dict[str, float] = {}
+        self._pacer = HostPacer(SAME_HOST_DELAY_SECONDS)  # one request start a second per site
 
     async def _pace(self, host: str) -> None:
-        wait = self._last.get(host, 0.0) + SAME_HOST_DELAY_SECONDS - time.monotonic()
-        if wait > 0:
-            await asyncio.sleep(wait)
-        self._last[host] = time.monotonic()
+        await self._pacer.wait(host)
 
     async def robots(self, origin: str) -> Robots | None:
         host = urlsplit(origin).netloc
