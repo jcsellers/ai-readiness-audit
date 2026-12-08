@@ -144,6 +144,14 @@ or send requests under any name but its own (`AIReadinessAudit`).
 - **Data:** robots.txt, llms.txt, sitemaps and page tags are what a site
   publishes for machines. No personal data is collected.
 
+## Works well with
+
+- [Sitemap Scraper](https://apify.com/fabricable_steel/sitemap-extractor): every URL the site publishes, with a status check for each.
+- [Tech Stack Detector](https://apify.com/fabricable_steel/tech-stack-detector): the platform and tools behind each site.
+- [Website Screenshots](https://apify.com/fabricable_steel/website-screenshot): a picture of the page that browsers and AI agents see.
+
+All of them follow the same rules: robots.txt respected, our own name on every request, and you pay only for results.
+
 ## FAQ
 
 **Why does a site I can open show `blocked`?** Its firewall refused an honest
