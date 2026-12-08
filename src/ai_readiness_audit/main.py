@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime
-from typing import Any, cast
 from urllib.parse import urlsplit
 
 import httpx
 from apify import Actor
+from storewatch.apify_sink import apify_sink
+from storewatch.batching import RowsSink
 from storewatch.deadline import platform_time_left
 from storewatch.pacing import HostPacer
 
@@ -16,17 +17,6 @@ from ai_readiness_audit.http import HTML_TYPES, Page, Robots, fetch, make_client
 from ai_readiness_audit.run import InputError, parse_input, run
 
 SAME_HOST_DELAY_SECONDS = 1.0
-
-
-class DatasetSink:
-    async def push(self, rows: list[dict[str, Any]], event: str | None) -> tuple[int, bool]:
-        if event is None:  # unbilled rows: failures the buyer should still see
-            await cast(Any, Actor).push_data(rows)
-            return len(rows), False
-        result: Any = await cast(Any, Actor).push_data(rows, charged_event_name=event)
-        if bool(result.event_charge_limit_reached):
-            return int(result.charged_count), True
-        return len(rows), False
 
 
 class PoliteReader:
@@ -67,13 +57,17 @@ async def main() -> None:
             return
         Actor.log.info("Auditing %d website(s)", len(params.websites))
         async with make_client() as client:
-            summary = await run(
-                params,
-                PoliteReader(client),
-                DatasetSink(),
-                lambda: datetime.now(UTC).isoformat(timespec="seconds"),
-                lambda: datetime.now(UTC).date(),
-                time_left=platform_time_left(),
-            )
+            sink = apify_sink()  # rows go out in batches; the spending limit is counted exactly
+            try:
+                summary = await run(
+                    params,
+                    PoliteReader(client),
+                    RowsSink(sink),
+                    lambda: datetime.now(UTC).isoformat(timespec="seconds"),
+                    lambda: datetime.now(UTC).date(),
+                    time_left=platform_time_left(),
+                )
+            finally:
+                await sink.flush()
         await Actor.set_value("SUMMARY", summary.to_dict())
         await Actor.set_status_message(summary.status_line(), is_terminal=True)
