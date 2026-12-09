@@ -12,6 +12,7 @@ from storewatch.apify_sink import apify_sink
 from storewatch.batching import RowsSink
 from storewatch.deadline import platform_time_left
 from storewatch.pacing import HostPacer
+from storewatch.startup import bounded, started
 
 from ai_readiness_audit.http import HTML_TYPES, Page, Robots, fetch, make_client, real_sleep, robots_for
 from ai_readiness_audit.run import InputError, parse_input, run
@@ -49,9 +50,9 @@ class PoliteReader:
 
 
 async def main() -> None:
-    async with Actor:
+    async with started(Actor):
         try:
-            params = parse_input(await Actor.get_input())
+            params = parse_input(await bounded(Actor.get_input, "Reading the input"))
         except InputError as exc:
             await Actor.fail(status_message=str(exc))
             return
