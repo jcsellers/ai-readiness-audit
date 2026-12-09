@@ -36,7 +36,7 @@ requires-dist = [
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "httpx", specifier = ">=0.28.1" },
     { name = "protego", specifier = ">=0.7.0" },
-    { name = "storewatch-core", url = "https://github.com/jcsellers/storewatch-core/archive/1843e99efc6854fb117f25b2ef368c3ad2557c3e.tar.gz" },
+    { name = "storewatch-core", url = "https://github.com/jcsellers/storewatch-core/archive/16cf11927ff4f41ff32f22504cd2ca781db4a930.tar.gz" },
 ]
 
 [package.metadata.requires-dev]
@@ -1836,15 +1836,15 @@ wheels = [
 
 [[package]]
 name = "storewatch-core"
-version = "0.3.1"
-source = { url = "https://github.com/jcsellers/storewatch-core/archive/1843e99efc6854fb117f25b2ef368c3ad2557c3e.tar.gz" }
+version = "0.4.1"
+source = { url = "https://github.com/jcsellers/storewatch-core/archive/16cf11927ff4f41ff32f22504cd2ca781db4a930.tar.gz" }
 dependencies = [
     { name = "apify" },
     { name = "apify-client" },
     { name = "httpx" },
     { name = "protego" },
 ]
-sdist = { hash = "sha256:fcf1888da9583dc8a4c39dfe5b69cf1dba1ac1c24414d9622394ab2d0079ca60" }
+sdist = { hash = "sha256:a6cceba9b065462595d4bf68a88bed4b8eeb6cf8f5c84072af002cc222ef86cc" }
 
 [package.metadata]
 requires-dist = [
