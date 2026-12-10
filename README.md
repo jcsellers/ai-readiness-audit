@@ -4,6 +4,11 @@ Perplexity, Google, Bing and the training bots), checks its `llms.txt` and
 sitemap, reads the home page the way AI crawlers do (without JavaScript), and
 gives a **0-100 score with the fixes in order of importance**.
 
+> **Try it free:** press **Start**: the example input returns real results in
+> under 10 seconds. Apify's free plan ($5 of usage a month) covers about
+> **1,000 website audits** a month with this Actor, and anything that fails or
+> is refused is never charged.
+
 > **Compliance-friendly by design.** It reads only what each site's robots.txt
 > lets any bot read, under its own name: no proxies, no logins, no CAPTCHA
 > solving, no stealth. It never pretends to be GPTBot or any other crawler:
