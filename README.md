@@ -9,11 +9,6 @@ gives a **0-100 score with the fixes in order of importance**.
 > **1,000 website audits** a month with this Actor, and anything that fails or
 > is refused is never charged.
 
-> **Compliance-friendly by design.** It reads only what each site's robots.txt
-> lets any bot read, under its own name: no proxies, no logins, no CAPTCHA
-> solving, no stealth. It never pretends to be GPTBot or any other crawler:
-> what each AI crawler may do comes from the site's own robots.txt.
-
 ## Why this one
 
 - **AI search and AI training, kept apart.** Blocking `GPTBot` (training) is a
